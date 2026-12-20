@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ต้นพยอมคัพ – ระบบจัดการแข่งขันฟุตซอล</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: { extend: {
+    colors: { royal: { DEFAULT: '#0D47A1', dark: '#0A3A85', light: '#E8F0FB' }, gold: { DEFAULT: '#F9A825', soft: '#FFF6DA' } },
+    fontFamily: { kanit: ['Kanit', 'sans-serif'], sarabun: ['Sarabun', 'sans-serif'] }
+  } }
+};
+</script>
+<style>
+:root{--royal:#0D47A1;--royal2:#1565C0;--gold:#F9A825;--goldsoft:#FFF6DA;--bg:#F4F8FC;--line:#dbe7f5;}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'Sarabun',sans-serif;background:var(--bg);color:#0f2747;min-height:100vh}
+.font-head,h1,h2,h3{font-family:'Kanit',sans-serif}
+
+/* ===== Header ===== */
+.hero{position:relative;overflow:hidden;color:#fff;border-bottom:6px solid var(--gold);
+  background:radial-gradient(circle at 88% 15%,rgba(249,168,37,.35),transparent 42%),linear-gradient(135deg,#0A3A85 0%,#0D47A1 55%,#1565C0 100%)}
+.hero::before{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1px);background-size:18px 18px}
+.hero-deco{position:absolute;right:-2.5rem;top:-2.5rem;font-size:13rem;opacity:.08;line-height:1;pointer-events:none}
+.hero-logo{width:3.6rem;height:3.6rem;flex-shrink:0;border-radius:999px;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:2rem;box-shadow:0 0 0 4px rgba(255,255,255,.25)}
+.editable{outline:none;border-radius:.5rem;padding:0 .3rem;margin-left:-.3rem;cursor:text;transition:background .15s}
+.editable:hover{background:rgba(255,255,255,.08)}
+.editable:focus{background:rgba(255,255,255,.14);box-shadow:0 0 0 2px var(--gold)}
+.chip{display:inline-flex;align-items:center;gap:.4rem;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);padding:.35rem .85rem;border-radius:999px;font-size:.88rem;cursor:pointer;transition:.15s}
+.chip:hover{background:rgba(255,255,255,.2)}
+.chip b{color:#FFD54F;font-weight:600}
+
+/* ===== Buttons / Tabs ===== */
+.btn{display:inline-flex;align-items:center;gap:.35rem;padding:.5rem .9rem;border-radius:.75rem;font-family:'Kanit',sans-serif;font-weight:500;font-size:.9rem;transition:.15s;border:1.5px solid transparent;white-space:nowrap;cursor:pointer}
+.btn-royal{background:var(--royal);color:#fff}.btn-royal:hover{background:#0A3A85}
+.btn-gold{background:var(--gold);color:#0f2747}.btn-gold:hover{background:#FBC02D}
+.btn-ghost{background:#fff;border-color:var(--line);color:var(--royal)}.btn-ghost:hover{border-color:var(--royal)}
+.btn-danger{background:#fff;border-color:#f3c2c2;color:#c62828}.btn-danger:hover{background:#FFEBEE}
+.tabbtn{font-family:'Kanit',sans-serif;font-weight:500;white-space:nowrap;padding:.6rem 1.05rem;border-radius:999px;background:#fff;border:1.5px solid var(--line);color:var(--royal);transition:.15s;cursor:pointer}
+.tabbtn:hover{border-color:var(--royal)}
+.tabbtn.active{background:var(--royal);color:#fff;border-color:var(--royal);box-shadow:0 6px 14px -8px rgba(13,71,161,.8)}
+.save-status{display:inline-flex;align-items:center;gap:.4rem;font-size:.78rem;color:#5b7397}
+.save-status .dot{width:.5rem;height:.5rem;border-radius:999px;background:#2e7d32}
+
+/* ===== Round banner ===== */
+.round-banner{display:flex;align-items:center;justify-content:space-between;gap:1rem;color:#fff;border-radius:999px;padding:.7rem .8rem .7rem 1.5rem;margin:1.75rem 0 1rem;
+  background:linear-gradient(90deg,#0A3A85,#0D47A1 60%,#1565C0);border:2px solid rgba(249,168,37,.65);box-shadow:0 8px 20px -10px rgba(13,71,161,.7)}
+.count-pill{background:var(--gold);color:#0f2747;font-family:'Kanit',sans-serif;font-weight:700;padding:.3rem .95rem;border-radius:999px;white-space:nowrap}
+
+/* ===== Match card ===== */
+.cards-grid{display:grid;gap:1rem}
+@media(min-width:1280px){.cards-grid{grid-template-columns:1fr 1fr}}
+.match-card{background:#fff;border-radius:1.1rem;border:1px solid var(--line);box-shadow:0 6px 16px -12px rgba(13,71,161,.55);padding:1rem 1rem 1rem 1.15rem;position:relative;break-inside:avoid}
+.match-card::before{content:'';position:absolute;left:0;top:1rem;bottom:1rem;width:5px;border-radius:0 5px 5px 0;background:var(--gold)}
+.badge-no{background:var(--royal);color:#fff;font-family:'Kanit',sans-serif;font-weight:700;border-radius:.6rem;padding:.12rem .55rem;font-size:.9rem}
+.pill-round{background:var(--goldsoft);color:#8a5a00;border:1px solid #f6dc95;border-radius:999px;padding:.08rem .7rem;font-size:.78rem;font-weight:600}
+.pill-time{background:var(--goldsoft);color:#8a5a00;border:1px solid #f6dc95;border-radius:.5rem;padding:.18rem .5rem;font-size:.78rem;font-weight:700;font-family:'Kanit',sans-serif}
+.time-in{border:1.5px solid var(--line);border-radius:.5rem;padding:.18rem .4rem;font-family:'Kanit',sans-serif;font-weight:600;color:var(--royal);background:#fff;outline:none}
+.time-in:focus{border-color:var(--gold)}
+.match-row{display:grid;grid-template-columns:1fr;gap:.55rem;align-items:center}
+@media(min-width:768px){.match-row{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}}
+.team-side{display:flex;align-items:stretch;gap:.5rem;min-width:0}
+.team-box{flex:1;min-width:0;display:flex;align-items:center;gap:.5rem;background:var(--bg);border:1.5px solid var(--line);border-radius:.8rem;padding:.55rem .75rem;min-height:3.3rem;text-align:left;font:inherit;color:inherit}
+.team-name{font-weight:600;line-height:1.3;overflow-wrap:anywhere;word-break:break-word}
+.code{font-family:'Kanit',sans-serif;font-size:.72rem;font-weight:700;background:var(--royal);color:#fff;border-radius:.4rem;padding:.05rem .42rem;flex-shrink:0;white-space:nowrap}
+.pickable{cursor:pointer;border-style:dashed;border-color:#9bb9e3;transition:.15s}
+.pickable:hover{border-color:var(--royal);background:#E8F0FB}
+.pickable.filled{border-style:solid}
+.slot-num{display:inline-flex;align-items:center;justify-content:center;min-width:2.3rem;height:2.3rem;border-radius:999px;background:var(--royal);color:#fff;font-family:'Kanit',sans-serif;font-weight:700;font-size:1.15rem;padding:0 .5rem;flex-shrink:0}
+.score{width:3.4rem;flex-shrink:0;text-align:center;font-family:'Kanit',sans-serif;font-size:1.5rem;font-weight:700;color:var(--royal);border:2px solid #cfe0f5;border-radius:.8rem;background:#fff;outline:none}
+.score:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(249,168,37,.25)}
+.vs{justify-self:center;width:2.8rem;height:2.8rem;border-radius:999px;background:linear-gradient(135deg,#FFCA28,#F9A825);color:#0D47A1;font-family:'Kanit',sans-serif;font-weight:800;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 4px 12px -4px rgba(249,168,37,.95);font-size:.95rem}
+.team-side.win .team-box{border-color:var(--gold);background:#FFF9E6}
+.team-side.win .score{border-color:var(--gold);background:var(--gold);color:#0f2747}
+.team-side.lose .team-box{opacity:.6}
+.win-tag{margin-left:auto;flex-shrink:0;font-family:'Kanit',sans-serif;font-size:.72rem;font-weight:700;background:var(--gold);color:#0f2747;border-radius:999px;padding:.05rem .5rem}
+.pen-row{display:flex;align-items:center;justify-content:center;gap:.6rem;margin-top:.65rem;font-size:.85rem;color:#8a5a00;flex-wrap:wrap}
+.pen{width:2.8rem;text-align:center;border:1.5px solid #f6dc95;background:var(--goldsoft);border-radius:.5rem;font-family:'Kanit',sans-serif;font-weight:700;padding:.2rem;outline:none}
+.pen:focus{border-color:var(--gold)}
+
+/* ===== Group / Panels ===== */
+.group-card{background:#fff;border:1px solid var(--line);border-radius:1.1rem;overflow:hidden;box-shadow:0 6px 16px -12px rgba(13,71,161,.55);break-inside:avoid}
+.group-head{background:linear-gradient(90deg,#0D47A1,#1565C0);color:#fff;display:flex;align-items:center;gap:.6rem;padding:.6rem .9rem;font-family:'Kanit',sans-serif;font-weight:600}
+.group-letter{width:2rem;height:2rem;border-radius:.6rem;background:var(--gold);color:#0D47A1;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+.seed{font-family:'Kanit',sans-serif;font-weight:700;color:var(--royal);background:#E8F0FB;border-radius:.5rem;padding:.38rem .45rem;font-size:.85rem;min-width:2.5rem;text-align:center;flex-shrink:0}
+.team-in{width:100%;resize:none;overflow:hidden;border:1.5px solid var(--line);border-radius:.6rem;padding:.38rem .6rem;line-height:1.4;font-weight:600;background:#fff;outline:none;font-family:inherit;color:inherit;display:block}
+.fld{border:1.5px solid var(--line);border-radius:.6rem;padding:.42rem .6rem;background:#fff;outline:none;width:100%;font-family:inherit;color:inherit}
+.team-in:focus,.fld:focus{border-color:var(--royal);box-shadow:0 0 0 3px rgba(13,71,161,.12)}
+.lbl{font-size:.76rem;color:#4a6285;font-weight:600;margin-bottom:.2rem;display:block}
+.panel{background:#fff;border:1px solid var(--line);border-radius:1rem;padding:1rem}
+.sched-panel{background:#fff;border:1.5px dashed #9bb9e3;border-radius:1rem;padding:1rem;margin-top:1rem}
+.info-box{background:#E8F0FB;border:1px solid #c5d8f3;border-radius:.9rem;padding:.75rem 1rem;color:#0D47A1;font-size:.92rem;margin-top:1rem}
+.qrow{display:flex;align-items:flex-start;gap:.6rem;background:var(--bg);border-radius:.65rem;padding:.45rem .6rem}
+.qnum{width:1.6rem;height:1.6rem;border-radius:999px;background:var(--gold);color:#0f2747;font-family:'Kanit',sans-serif;font-weight:700;font-size:.8rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.champ-card{background:linear-gradient(135deg,#0A3A85,#0D47A1 60%,#1565C0);color:#fff;border:3px solid var(--gold);border-radius:1.25rem;padding:1.5rem;text-align:center;box-shadow:0 12px 26px -14px rgba(13,71,161,.9)}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:1rem;padding:.9rem 1rem}
+.kpi .v{font-family:'Kanit',sans-serif;font-size:1.75rem;font-weight:700;color:var(--royal);line-height:1.2;overflow-wrap:anywhere}
+.kpi .l{font-size:.8rem;color:#5b7397}
+
+/* ===== Tables ===== */
+.tbl{width:100%;border-collapse:separate;border-spacing:0}
+.tbl th{background:var(--royal);color:#fff;font-family:'Kanit',sans-serif;font-weight:500;padding:.55rem .6rem;text-align:left;font-size:.85rem;white-space:nowrap}
+.tbl th:first-child{border-top-left-radius:.6rem}.tbl th:last-child{border-top-right-radius:.6rem}
+.tbl td{border-bottom:1px solid #e5eef9;padding:.45rem .5rem;vertical-align:middle}
+.tbl tfoot td{background:var(--goldsoft);border-bottom:0}
+.stepper{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:.6rem;overflow:hidden;background:#fff}
+.stepper button{width:2rem;height:2.1rem;font-weight:700;color:var(--royal);font-size:1.1rem;cursor:pointer}
+.stepper button:hover{background:#E8F0FB}
+.stepper input{width:2.6rem;text-align:center;font-family:'Kanit',sans-serif;font-weight:700;border:0;outline:none;height:2.1rem;background:transparent}
+.stepper.yellow input{background:#FFF8D6;color:#8a5a00}
+.stepper.red input{background:#FFE3E3;color:#c62828}
+.rank{display:inline-flex;align-items:center;justify-content:center;width:2rem;height:2rem;border-radius:999px;background:#E8F0FB;color:var(--royal);font-family:'Kanit',sans-serif;font-weight:700}
+.rank.r1{background:var(--gold);color:#0f2747}
+.del{width:2rem;height:2rem;border-radius:.5rem;color:#c62828;border:1px solid #f3c2c2;background:#fff;cursor:pointer}
+.del:hover{background:#FFEBEE}
+tr.banned td{background:#FFEBEE}
+.st{display:inline-block;white-space:nowrap;font-size:.76rem;font-weight:700;border-radius:999px;padding:.15rem .6rem}
+.st-red{background:#c62828;color:#fff}.st-yel{background:#FFF3C4;color:#8a5a00}.st-ok{background:#E8F5E9;color:#2e7d32}
+
+/* ===== Picker modal ===== */
+#picker{position:fixed;inset:0;z-index:60;background:rgba(15,39,71,.55);padding:.75rem;align-items:center;justify-content:center}
+.pk-item{width:100%;text-align:left;display:flex;align-items:center;gap:.75rem;padding:.7rem .8rem;border-radius:.8rem;border:1.5px solid var(--line);background:#fff;cursor:pointer;transition:.12s;font:inherit;color:inherit}
+.pk-item:hover{border-color:var(--royal);background:#E8F0FB}
+.pk-item.used{border-color:#f6c560;background:#FFF8E1}
+.pk-item.current{box-shadow:0 0 0 3px var(--gold)}
+
+/* ===== Poster mode ===== */
+.poster-only{display:none}
+body.poster .poster-only{display:flex}
+body.poster .no-print{display:none!important}
+body.poster input,body.poster textarea,body.poster select{pointer-events:none}
+body.poster .team-in,body.poster .fld,body.poster .time-in{border-color:transparent!important;background:transparent!important;box-shadow:none!important}
+body.poster .pickable{pointer-events:none;border-style:solid}
+body.poster .chip,body.poster .editable{pointer-events:none}
+body.poster input::placeholder,body.poster textarea::placeholder{color:transparent}
+
+@media print{
+  @page{size:A4;margin:10mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .no-print,.print-hide,.poster-only{display:none!important}
+  body{background:#fff}
+  .team-in,.fld,.time-in{border-color:transparent!important;background:transparent!important}
+  input::placeholder,textarea::placeholder{color:transparent}
+  .cards-grid{grid-template-columns:1fr 1fr}
+  .match-row{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+  .match-card,.group-card,.panel,.champ-card,tr{break-inside:avoid}
+  .round-banner{break-after:avoid}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER / POSTER TITLE ===== -->
+<header class="hero">
+  <div class="hero-deco">⚽</div>
+  <div class="max-w-7xl mx-auto px-4 md:px-6 pt-6 pb-7 relative z-10">
+    <div class="flex items-start gap-4">
+      <div class="hero-logo">⚽</div>
+      <div class="flex-1 min-w-0">
+        <div class="text-[11px] md:text-xs tracking-[.25em] text-gold font-head mb-1">FUTSAL CHARITY TOURNAMENT</div>
+        <h1 id="h-title" contenteditable="true" spellcheck="false" title="คลิกเพื่อแก้ไขชื่อรายการ" class="editable font-head text-xl md:text-3xl font-semibold leading-tight"></h1>
+        <h2 id="h-edition" contenteditable="true" spellcheck="false" title="คลิกเพื่อแก้ไขครั้งที่จัด" class="editable font-head text-3xl md:text-5xl font-extrabold text-gold leading-tight mt-1"></h2>
+        <p id="h-tagline" class="mt-1 text-white/85 text-sm md:text-base"></p>
+        <div id="h-chips" class="flex flex-wrap gap-2 mt-4"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== CONTROLS (hidden in poster/print) ===== -->
+<div class="no-print max-w-7xl mx-auto px-4 md:px-6 mt-4 space-y-3">
+  <div id="meta-panel" class="hidden"></div>
+  <div class="flex flex-wrap items-center gap-2">
+    <button class="btn btn-ghost" data-act="toggle-meta">✏️ แก้ไขข้อมูลรายการ</button>
+    <button class="btn btn-gold" data-act="poster-on">🖼️ พรีวิวโปสเตอร์</button>
+    <button class="btn btn-ghost" data-act="print">🖨️ พิมพ์</button>
+    <button class="btn btn-ghost" data-act="sample">🧪 ข้อมูลตัวอย่าง</button>
+    <button class="btn btn-ghost" data-act="export">⬇️ Export .json</button>
+    <button class="btn btn-ghost" data-act="import">⬆️ Import .json</button>
+    <button class="btn btn-danger" data-act="reset">🗑️ ล้างข้อมูลทั้งหมด</button>
+    <span id="save-status" class="save-status ml-auto"></span>
+  </div>
+  <nav id="tabs" class="flex gap-2 overflow-x-auto pb-1"></nav>
+</div>
+
+<!-- ===== POSTER BAR (screen only) ===== -->
+<div class="poster-only print-hide max-w-7xl mx-auto px-4 md:px-6 mt-4 flex-wrap items-center gap-2">
+  <span class="font-head text-royal font-semibold mr-1">🖼️ โหมดพรีวิวโปสเตอร์</span>
+  <div id="poster-tabs" class="flex flex-wrap gap-1"></div>
+  <div class="flex gap-2 ml-auto">
+    <button class="btn btn-gold" data-act="print">🖨️ พิมพ์ / บันทึก PDF</button>
+    <button class="btn btn-ghost" data-act="poster-off">✕ ออกจากพรีวิว</button>
+  </div>
+</div>
+
+<main id="view" class="max-w-7xl mx-auto px-4 md:px-6 pb-12"></main>
+
+<datalist id="dl-teams"></datalist>
+<datalist id="dl-matches"></datalist>
+<input type="file" id="import-file" accept=".json,application/json" class="hidden">
+
+<!-- ===== TEAM PICKER MODAL ===== -->
+<div id="picker" class="hidden">
+  <div class="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+    <div class="bg-royal text-white px-5 py-4">
+      <div class="font-head text-lg font-semibold" id="pk-title"></div>
+      <div class="text-sm opacity-85" id="pk-sub"></div>
+    </div>
+    <div class="p-4 space-y-2 border-b border-slate-200">
+      <input id="pk-search" class="fld" placeholder="🔍 ค้นหา หรือพิมพ์ชื่อทีมเอง (กรณีพิเศษ)">
+      <label class="flex items-center gap-2 text-sm text-slate-600 cursor-pointer">
+        <input type="checkbox" id="pk-all" class="w-4 h-4 accent-[#0D47A1]"> แสดงทุกทีมในรายการ (เช่น ทีมแพ้คะแนนดี / กรณีพิเศษ)
+      </label>
+      <div id="pk-head" class="text-xs font-semibold text-royal"></div>
+    </div>
+    <div id="pk-list" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
+    <div class="p-3 border-t border-slate-200 flex flex-wrap gap-2">
+      <button class="btn btn-royal" data-act="pk-custom" id="pk-custom">✍️ ใช้ชื่อที่พิมพ์</button>
+      <button class="btn btn-ghost" data-act="pk-clear" id="pk-clear">↺ ล้างกลับเป็นตัวเลข</button>
+      <button class="btn btn-ghost ml-auto" data-act="pk-close">ปิด</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   ต้นพยอมคัพ – Futsal Tournament Manager (single file)
+   ========================================================= */
+const STORE_KEY = 'tonpayom-cup-v1';
+const GROUPS = ['A','B','C','D','E','F','G','H'];
+const SUN_ROUNDS = [
+  {key:'r24', name:'รอบ 24 ทีม', div:'รุ่นประชาชน', count:12, src:'qual', sub:'จับฉลากประกบคู่จาก 24 ทีมที่ผ่านรอบวันเสาร์ (ไม่ไขว้สายอัตโนมัติ)'},
+  {key:'r12', name:'รอบ 12 ทีม', div:'รุ่นประชาชน', count:6,  src:'r24', sub:'จับฉลากประกบคู่จากผู้ชนะรอบ 24 ทีม'},
+  {key:'r8',  name:'รอบ 8 ทีม',  div:'รุ่นประชาชน', count:4,  src:'r12', sub:'จับฉลากประกบคู่จากผู้ชนะรอบ 12 ทีม (ทีมเพิ่มเติมเลือกได้จาก "แสดงทุกทีม")'},
+  {key:'r4',  name:'รอบ 4 ทีม',  div:'รุ่นประชาชน', count:2,  src:'r8',  sub:'รอบรองชนะเลิศ รุ่นประชาชน'},
+  {key:'sen', name:'รุ่นอาวุโส', div:'รุ่นอาวุโส',  count:2,  src:'senior', sub:'รอบรองชนะเลิศ รุ่นอาวุโส'},
+  {key:'fin', name:'คู่ชิงชนะเลิศ', div:'', count:2, src:'', sub:'คู่ที่ 1 รุ่นอาวุโส • คู่ที่ 2 รุ่นประชาชน'}
+];
+const TABS = [
+  ['draw','🎯 จับฉลากแบ่งสาย'],
+  ['sat1','วันเสาร์ ช่วง 1 (A–D)'],
+  ['sat2','วันเสาร์ ช่วง 2 (E–H)'],
+  ['sun','วันอาทิตย์ น็อคเอาท์ & ชิง'],
+  ['summary','🏆 สรุปผล & ดาวซัลโว'],
+  ['cards','🟨🟥 ใบเหลือง–ใบแดง']
+];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fid = p => 'f_' + p.replace(/[^A-Za-z0-9]/g, '_');
+const num = v => { if (v === '' || v == null) return null; const n = Number(v); return isNaN(n) ? null : n; };
+const pad = n => String(n).padStart(2,'0');
+
+/* ---------- State ---------- */
+function defaultState(){
+  const groups = {}; GROUPS.forEach(g => groups[g] = ['','','','']);
+  const sc = start => ({start, dur:'20', gap:'5', breaks:'', breakMin:'10'});
+  return {
+    v:1,
+    meta:{ title:'ศึกมหากุศลฟุตซอลโกลหนู 5 คน', edition:'ต้นพยอมคัพ ครั้งที่ 6', tagline:'รายได้ทั้งหมดสมทบทุนการกุศล',
+           satDate:'', sunDate:'', drawDate:'', venue:'สนามฟุตซอล (คลิกเพื่อแก้ไข)' },
+    groups, senior:['','','',''],
+    matches:{},
+    sched:{ sat1:sc('09:00'), sat2:sc('14:00'), sun:sc('09:00') },
+    scorers:[], cards:[],
+    tab:'draw',
+    ui:{ showAll:false, cardQ:'', cardTeam:'' }
+  };
+}
+function merge(base, src){
+  if (Array.isArray(base)
